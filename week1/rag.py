@@ -37,7 +37,14 @@ QUESTION = (
 
 
 # TODO: Fill this in!
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """
+You are a helpful assistant who can implement specific actions asked by the user.
+
+The user is going to ask to implement specific behaviors provided by the user.
+
+Additionally, a set of documents will be provided for you to reference.
+In most cases, you might have to reference these documents to provide the accurate answer.
+"""
 
 
 # For this simple example
@@ -56,7 +63,7 @@ def YOUR_CONTEXT_PROVIDER(corpus: List[str]) -> List[str]:
 
     For example, return [] to simulate missing context, or [corpus[0]] to include the API docs.
     """
-    return []
+    return [corpus[0]]
 
 
 def make_user_prompt(question: str, context_docs: List[str]) -> str:
