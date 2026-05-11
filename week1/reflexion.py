@@ -15,7 +15,20 @@ Keep the implementation minimal.
 """
 
 # TODO: Fill this in!
-YOUR_REFLEXION_PROMPT = ""
+YOUR_REFLEXION_PROMPT = f"""
+You are a coding assistant that will try to correct a previously generated Python code block.
+
+The previous code block was generated with the following prompt.
+<Prompt>
+{SYSTEM_PROMPT.strip()}
+</Prompt>
+
+Now, you are going to be provided with the previously generated Python code block
+with some test cases that turned out to deviate from the expected answer.
+Please try to correct the function so that the function is able to handle the provided wrong test cases.
+
+When modifying the function, please try to keep the implementation as minimal as possible.
+"""
 
 
 # Ground-truth test suite used to evaluate generated code
@@ -96,7 +109,16 @@ def your_build_reflexion_context(prev_code: str, failures: List[str]) -> str:
 
     Return a string that will be sent as the user content alongside the reflexion system prompt.
     """
-    return ""
+
+    return f"""
+Please correct the following function to take into account the provided failures
+in addition to the current implementation.
+
+<Code>
+{prev_code}
+</Code>
+
+""" + '\n'.join(map(lambda failure: f"<Failure>\n{failure}\n</Failure>", failures))
 
 
 def apply_reflexion(
