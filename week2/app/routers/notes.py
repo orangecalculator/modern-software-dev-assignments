@@ -7,11 +7,12 @@ from fastapi import APIRouter, HTTPException
 
 from .. import db
 
-
 router = APIRouter(prefix="/notes", tags=["notes"])
+
 
 class CreateNoteRequest(BaseModel):
     content: str
+
 
 class NoteResponse(BaseModel):
     id: int
@@ -31,6 +32,15 @@ def create_note(payload: CreateNoteRequest) -> NoteResponse:
         content=note["content"],
         created_at=note["created_at"],
     )
+
+
+@router.get("", response_model=List[NoteResponse])
+def list_notes() -> List[NoteResponse]:
+    rows = db.list_notes()
+    return [
+        NoteResponse(id=row["id"], content=row["content"], created_at=row["created_at"])
+        for row in rows
+    ]
 
 
 @router.get("/{note_id}", response_model=NoteResponse)

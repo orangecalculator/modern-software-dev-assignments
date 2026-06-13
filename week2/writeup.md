@@ -516,12 +516,76 @@ def mark_done(action_item_id: int, payload: MarkDoneRequest) -> MarkDoneResponse
 ### Exercise 4: Use Agentic Mode to Automate a Small Task
 Prompt: 
 ```
-TODO
+Please implement two API endpoints.
+
+First, please implement an API endpoint that uses extract_action_items_llm() implementation in extract.py . Of course, the endpoint implementation should be similar to extract() endpoint in action_items.py. Then, please implement the "Extract LLM" button in index.html to use this endpoint instead compared to the "Extract" button already exposed.
+
+Secondly, please implement an API endpoint that provides a way to retrieve all notes. Likely it should be implemented in notes.py. Then, please implement the "List Notes" button to use this endpoint to show all notes.
 ``` 
 
 Generated Code Snippets:
 ```
-TODO: List all modified code files with the relevant line numbers.
+## app/routers/action_items.py line 54
+@router.post("/extract-llm", response_model=ExtractResponse)
+def extract_llm(payload: ExtractRequest) -> ExtractResponse:
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="text is required")
+
+    note_id: Optional[int] = None
+    if payload.save_note:
+        note_id = db.insert_note(text)
+
+    items = extract_action_items_llm(text)
+    ids = db.insert_action_items(items, note_id=note_id)
+    return ExtractResponse(
+        note_id=note_id, items=[ActionItem(id=i, text=t) for i, t in zip(ids, items)]
+    )
+
+## app/routers/notes.py line 36
+@router.get("", response_model=List[NoteResponse])
+def list_notes() -> List[NoteResponse]:
+    rows = db.list_notes()
+    return [
+        NoteResponse(id=row["id"], content=row["content"], created_at=row["created_at"])
+        for row in rows
+    ]
+
+## frontend/index.html line 27
+      <button id="extract_llm">Extract LLM</button>
+      <button id="list_notes">List Notes</button>
+
+## frontend/index.html line 34
+      async function performExtract(endpoint) {
+
+## frontend/index.html line 40
+          const res = await fetch(endpoint, {
+
+## frontend/index.html line 68
+      $('#extract').addEventListener('click', () => performExtract('/action-items/extract'));
+      $('#extract_llm').addEventListener('click', () => performExtract('/action-items/extract-llm'));
+
+      $('#list_notes').addEventListener('click', async () => {
+        itemsEl.textContent = 'Loading notes...';
+        try {
+          const res = await fetch('/notes');
+          if (!res.ok) throw new Error('Request failed');
+          const notes = await res.json();
+          if (!notes || notes.length === 0) {
+            itemsEl.innerHTML = '<p class="muted">No notes found.</p>';
+            return;
+          }
+          itemsEl.innerHTML = notes.map(note => (
+            `<div style="margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #eee;">
+              <div class="muted">Note #${note.id} &middot; ${note.created_at}</div>
+              <div style="white-space: pre-wrap; margin-top: 0.5rem;">${note.content}</div>
+            </div>`
+          )).join('');
+        } catch (err) {
+          console.error(err);
+          itemsEl.textContent = 'Error loading notes';
+        }
+      });
 ```
 
 
