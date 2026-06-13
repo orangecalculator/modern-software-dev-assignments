@@ -410,12 +410,106 @@ def test_no_action_items_in_informational_text():
 ### Exercise 3: Refactor Existing Code for Clarity
 Prompt: 
 ```
-TODO
+Please check the source code under app whose extensions are .py and search for code that seems to need refactoring. Please the locations of the code and evaluate how necessary it would be from 1 to 10 out of 10.
+
+Please show the code in blocks enclosed by '---' and please specify the file and the line of those codes. Please minimize the number of lines by showing the changed code.
+
+Please specify the return type on python annotations too.
 ``` 
 
 Generated/Modified Code Snippets:
 ```
-TODO: List all modified code files with the relevant line numbers. (We anticipate there may be multiple scattered changes here – just produce as comprehensive of a list as you can.)
+## app/routers/notes.py line 3
+from pydantic import BaseModel
+
+## app/routers/notes.py line 12
+class CreateNoteRequest(BaseModel):
+    content: str
+
+class NoteResponse(BaseModel):
+    id: int
+    content: str
+    created_at: str
+
+## app/routers/notes.py line 13
+@router.post("", response_model=NoteResponse)
+def create_note(payload: CreateNoteRequest) -> NoteResponse:
+    content = payload.content.strip()
+
+## app/routers/notes.py line 20
+    return NoteResponse(
+        id=note["id"],
+        content=note["content"],
+        created_at=note["created_at"],
+    )
+
+## app/routers/notes.py line 27
+@router.get("/{note_id}", response_model=NoteResponse)
+def get_single_note(note_id: int) -> NoteResponse:
+
+## app/routers/notes.py line 32
+    return NoteResponse(id=row["id"], content=row["content"], created_at=row["created_at"])
+
+## app/routers/action_items.py line 4
+from pydantic import BaseModel
+
+## app/routers/action_items.py line 13
+class ExtractRequest(BaseModel):
+    text: str
+    save_note: bool = False
+
+class ActionItem(BaseModel):
+    id: int
+    text: str
+
+class ExtractResponse(BaseModel):
+    note_id: Optional[int] = None
+    items: List[ActionItem]
+
+class ActionItemRow(BaseModel):
+    id: int
+    note_id: Optional[int]
+    text: str
+    done: bool
+    created_at: str
+
+class MarkDoneRequest(BaseModel):
+    done: bool = True
+
+class MarkDoneResponse(BaseModel):
+    id: int
+    done: bool
+
+## app/routers/action_items.py line 14
+@router.post("/extract", response_model=ExtractResponse)
+def extract(payload: ExtractRequest) -> ExtractResponse:
+    text = payload.text.strip()
+
+## app/routers/action_items.py line 21
+    if payload.save_note:
+
+## app/routers/action_items.py line 26
+    return ExtractResponse(note_id=note_id, items=[ActionItem(id=i, text=t) for i, t in zip(ids, items)])
+
+## app/routers/action_items.py line 29
+@router.get("", response_model=List[ActionItemRow])
+def list_all(note_id: Optional[int] = None) -> List[ActionItemRow]:
+
+## app/routers/action_items.py line 33
+        ActionItemRow(
+            id=r["id"],
+            note_id=r["note_id"],
+            text=r["text"],
+            done=bool(r["done"]),
+            created_at=r["created_at"],
+        )
+
+## app/routers/action_items.py line 44
+@router.post("/{action_item_id}/done", response_model=MarkDoneResponse)
+def mark_done(action_item_id: int, payload: MarkDoneRequest) -> MarkDoneResponse:
+    done = payload.done
+    db.mark_action_item_done(action_item_id, done)
+    return MarkDoneResponse(id=action_item_id, done=done)
 ```
 
 
