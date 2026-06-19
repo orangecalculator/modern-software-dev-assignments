@@ -592,13 +592,16 @@ def list_notes() -> List[NoteResponse]:
 ### Exercise 5: Generate a README from the Codebase
 Prompt: 
 ```
-TODO
+Please generate a README.md documentation under the week2/ folder about the app code under week2/app/. When doing so, please make sure to include the followings.
+
+(a) A brief overview of the project
+(b) How to set up and run the project
+(c)API endpoints and functionality
+(d)Instructions for running the test suite
 ``` 
 
 Generated Code Snippets:
-```
-TODO: List all modified code files with the relevant line numbers.
-```
+Please check the [README.md](./README.md) file.
 
 
 ## SUBMISSION INSTRUCTIONS
